@@ -8,6 +8,24 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ecosim
+          POSTGRES_USER: ecosim_app
+          POSTGRES_PASSWORD: ci_only_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ecosim_app -d ecosim"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DB_PASSWORD: ci_only_password
+      ECOSIM_PASSWORD: ci_only_local_account
+      ECOSIM_INTEGRATION: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
