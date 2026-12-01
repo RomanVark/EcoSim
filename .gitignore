@@ -1,0 +1,9 @@
+target/
+.idea/
+*.iml
+.env
+.env.*
+!.env.example
+application-local.properties
+*.log
+.DS_Store
