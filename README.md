@@ -4,7 +4,7 @@
 
 Laboratorio ambiental digital para hogares, instituciones educativas, comunidades y pequeñas empresas. Permite estimar efectos ambientales, comparar escenarios y evaluar inversiones antes de ejecutarlas. Proyecto académico desarrollado con asistencia de IA; los resultados deben validarse con datos reales.
 
-## Estado de la primera versión (0.1.0)
+## Estado de la versión de desarrollo (0.1.0-SNAPSHOT)
 
 - Interfaz web adaptable en español con ocho simuladores, comparación base/propuesta y exportación CSV.
 - API REST centralizada, historial persistente y privado por cuenta autenticada.
@@ -12,7 +12,10 @@ Laboratorio ambiental digital para hogares, instituciones educativas, comunidade
 - Manifiesto y service worker para PWA. El navegador puede ofrecer instalación; la disponibilidad depende de su compatibilidad. Sin servidor solo se puede cargar la interfaz pública previamente almacenada, no calcular ni guardar.
 - Pruebas unitarias e integración y configuración de GitHub Actions.
 
-**Pendiente:** registro multiusuario, roles y organizaciones persistentes, gestión de proyectos/mediciones, inventario de alcance 3 y otras fuentes de emisiones, factores oficiales versionados por fuente, gráficos Chart.js, reportes PDF/Excel, Bootstrap, accesibilidad avanzada y despliegue seguro. Esta versión usa CSS propio y una sola cuenta de demostración configurada por variables de entorno. No es un servicio listo para producción ni un inventario certificado.
+- Registro de cuentas con BCrypt, organizaciones institucionales y empresariales, roles OWNER/MEMBER e historial separado por espacio.
+- Catálogo versionado de 12 referencias de Nicaragua, con valores iniciales por perfil, fuente, fecha y limitación.
+
+**Pendiente:** gestión de proyectos/mediciones, inventario de alcance 3 y otras fuentes de emisiones, selección explícita de versiones de factores por simulación, gráficos avanzados, reportes PDF/Excel, Bootstrap y despliegue seguro. No es un servicio listo para producción ni un inventario certificado.
 
 ## Arquitectura
 
@@ -64,7 +67,7 @@ Conectarse a ecosim y ejecutar:
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 ```
 
-Flyway crea las tablas y carga el catálogo automáticamente cuando arranca la aplicación. No ejecutar manualmente V1/V2 ni modificar migraciones ya aplicadas; para cambios posteriores crear V3, V4, etc.
+Flyway crea las tablas y carga el catálogo automáticamente cuando arranca la aplicación. No ejecutar manualmente V1–V4 ni modificar migraciones ya aplicadas. Flyway actualiza instalaciones existentes sin eliminar simulaciones; crear V5 y siguientes para cambios futuros. Respaldar la base antes de actualizar.
 
 ## 3. Configurar credenciales locales
 
@@ -78,7 +81,7 @@ $env:ECOSIM_USER = "roman"
 $env:ECOSIM_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host "Contraseña EcoSim" -AsSecureString)).Password
 ```
 
-Usar contraseñas diferentes y fuertes. No publicar variables ni capturas con credenciales. Para ejecutar desde IntelliJ, configurar las mismas variables en Run > Edit Configurations > Environment variables. Mantener el usuario de aplicación estable para acceder a su historial. No utilizar este prototipo de cuenta única para usuarios reales múltiples.
+Usar contraseñas diferentes y fuertes. No publicar variables ni capturas con credenciales. Para ejecutar desde IntelliJ, configurar las mismas variables en Run > Edit Configurations > Environment variables. ECOSIM_USER y ECOSIM_PASSWORD provisionan opcionalmente una cuenta inicial ADMIN (mínimo 10 caracteres, máximo 72 bytes UTF-8). Una vez creada, modificar esas variables no cambia su contraseña. Los propietarios históricos quedan reservados y deshabilitados si no tienen contraseña: provisionar explícitamente el mismo nombre para recuperar su historial. Los demás usuarios se registran desde la interfaz. No usar esta configuración local como despliegue público.
 
 ## 4. Ejecutar
 
@@ -101,7 +104,7 @@ Mantener las variables de entorno y PostgreSQL activos. El JAR es el servidor; l
 2. Seleccionar simulador, modificar las entradas y pulsar Calcular impacto.
 3. Fijar un escenario base, cambiar los valores y calcular nuevamente para comparar.
 4. Descargar CSV si se desea conservar los indicadores.
-5. Iniciar sesión con ECOSIM_USER / ECOSIM_PASSWORD para guardar escenarios con nombre y consultar el historial privado.
+5. Registrarse o iniciar sesión con la cuenta inicial. En Cuenta y espacios de trabajo, crear una institución o empresa, seleccionar el espacio y guardar escenarios. Los propietarios pueden agregar usuarios ya registrados. Los escenarios personales no se comparten; los de organización se ven solo entre sus miembros. No existe aún eliminación de membresías ni recuperación automática de contraseñas.
 6. En Edge o Chrome, buscar la opción de instalar EcoSim en el menú del navegador, si está disponible. La instalación depende del navegador y de los requisitos PWA. localhost es contexto seguro; en producción usar HTTPS.
 
 ## 6. Modelos y ejemplos
@@ -110,32 +113,37 @@ Mantener las variables de entorno y PostgreSQL activos. El JAR es el servidor; l
 |---|---|---|
 | Agua | 70 m² × 150 mm × 80% | 8,400 L/mes |
 | Energía | 100 equipos × (60−10 W) × 8 h × 20 días / 1000 | 800 kWh/mes |
-| Reciclaje | 500 personas × 0.5 kg × 20 días × 40% | 2,000 kg/mes |
+| Reciclaje | 500 usuarios de campus × 0.07 kg × 20 días × 40% | 280 kg/mes |
 | Compostaje | 25 kg/día × 20 días × 35% | 175 kg de compost potencial |
 | Reforestación | 100 × 85% × 15 kg × 5 años | 6,375 kg CO₂ hipotéticos |
-| Transporte | 20 km × 20 días × 0.20 kg/km × 40% | 32 kg CO₂e/mes evitados |
-| Empresa | 1500 kWh × 0.4 + 100 L × 2.31 | 831 kg CO₂e/mes base |
+| Transporte | 20 km × 20 días × 0.19975 kg CO₂/km × 40% | 31.96 kg CO₂/mes evitados |
+| Empresa | 1000 kWh × 0.295 + 150 L × 2.35 | 647.50 kg CO₂e/mes base (aprox.) |
 | Inversión | C$15,000 / (C$1,800 − C$200) | 9.375 meses |
 
-En empresas, reducir 30% la electricidad y 35% el combustible del ejemplo evita 260.85 kg CO₂e/mes (31.39%). Es un inventario parcial de alcances 1 y 2. No representa todas las emisiones de una organización. Los factores y tarifas son **ilustrativos**; validar con INETER, INE, GHG Protocol, IPCC y fuentes locales pertinentes. No sumar magnitudes de unidades diferentes ni confundir captura de carbono con emisiones evitadas. La recuperación de lluvia no equivale automáticamente a consumo de agua potable sustituido.
+En empresas, reducir 30% la electricidad y pasar de 150 a 100 L de gasolina evita 206 kg CO₂e/mes aproximadamente (31.8%). Es un inventario parcial de CO₂ directo y electricidad estimada. Consultar [referencias locales](documentation/parametros-nicaragua.md), sus fechas y limitaciones. No son precios universales ni mediciones individuales. No sumar magnitudes de unidades diferentes ni confundir captura de carbono con emisiones evitadas. La recuperación de lluvia no equivale automáticamente a consumo de agua potable sustituido.
 
 ## 7. API REST
 
 | Método | Ruta | Acceso |
 |---|---|---|
 | POST | /api/calculate | Público, sin persistencia |
-| GET | /api/csrf | Autenticado; devuelve token y nombre de cabecera |
-| POST | /api/history | Autenticado + CSRF |
-| GET | /api/history | Autenticado; máximo 100 entradas propias |
+| GET | /api/references | Público; catálogo de referencias locales vigentes en el sistema |
+| GET | /api/csrf | Público; token de sesión para solicitudes protegidas |
+| POST | /api/register | Público + CSRF; registro de cuenta |
+| GET | /api/me | Autenticado; identidad actual |
+| GET/POST | /api/organizations | Autenticado; listar/crear (POST + CSRF) |
+| POST | /api/organizations/{id}/members | Propietario + CSRF; agregar usuario existente |
+| POST | /api/history | Autenticado + CSRF; organizationId opcional |
+| GET | /api/history | Autenticado; historial personal o ?organizationId=ID para miembros |
 
 Ejemplo PowerShell:
 
 ```powershell
-$body = @{model="water";profile="INDIVIDUAL";inputs=@{area=70;rain=150;efficiency=80;tariff=25}} | ConvertTo-Json -Depth 4
+$body = @{model="water";profile="INDIVIDUAL";inputs=@{area=70;rain=150;efficiency=80;tariff=10.60}} | ConvertTo-Json -Depth 4
 Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/calculate" -ContentType "application/json" -Body $body
 ```
 
-El resultado incluye model, profile, version, inputs y outputs. Se espera outputs.liters = 8400 y outputs.potentialSaving = 210. Los porcentajes se introducen de 0 a 100. El servidor rechaza variables faltantes, adicionales, negativas, no finitas y fuera de rango. Se permite ahorro negativo si una alternativa consume más.
+El resultado incluye model, profile, version, inputs y outputs. Se espera outputs.liters = 8400 y outputs.potentialSaving = 89.04. Los porcentajes se introducen de 0 a 100. El servidor rechaza variables faltantes, adicionales, negativas, no finitas y fuera de rango. Se permite ahorro negativo si una alternativa consume más.
 
 ## 8. Modelo de datos e integridad
 
@@ -144,7 +152,7 @@ El resultado incluye model, profile, version, inputs y outputs. Se espera output
 - DELETE/UPDATE RESTRICT para modelos referenciados; índice por propietario y fecha.
 - La API identifica al propietario por la sesión y recalcula resultados; el cliente no puede indicar otro propietario ni enviar resultados para guardar.
 - Consultas parametrizadas con JdbcTemplate; protección CSRF en escritura privada; credenciales externas.
-- Las instantáneas JSONB son una decisión de diseño para modelos de entradas heterogéneas. La BD controla estructura de objeto y referencias; los rangos y fórmulas se validan en Java. La cuenta local de Spring Security aún no tiene tabla de usuarios ni FK de propietario. La normalización del futuro modelo multiusuario y organizacional está pendiente. No conceder acceso SQL a clientes ni exponer la BD.
+- Las instantáneas JSONB son una decisión de diseño para modelos de entradas heterogéneas. La BD controla estructura de objeto y referencias; los rangos y fórmulas se validan en Java. V4 agrega app_user, organization y organization_member, FK de propietario, membresía y perfil coherente. Las contraseñas usan BCrypt y los roles de organización se verifican en el servidor. reference_parameter (V3) guarda referencias por código/versión; las simulaciones conservan valores numéricos utilizados, aún no enlazan la versión del parámetro. No conceder acceso SQL a clientes ni exponer la BD.
 - Las migraciones Flyway tienen historial y checksums. El script de creación no elimina datos existentes.
 
 ## 9. Pruebas
@@ -199,8 +207,8 @@ EcoSim/
 
 ## 11. Próximas etapas
 
-1. Usuarios persistentes, roles, organizaciones y separación de datos institucionales.
-2. Catálogo de fuentes y factores oficiales, inventario organizacional y mediciones reales.
+1. Mejorar gestión de usuarios y membresías (recuperación de contraseña, revocación, auditoría).
+2. Vincular versiones de factores al cálculo, inventario organizacional y mediciones reales.
 3. Proyectos, metas, dashboard, gráficos y seguimiento.
 4. Reportes PDF/Excel con vista previa.
 5. Mejorar PWA, pruebas de navegadores, despliegue HTTPS, respaldo y endurecimiento de seguridad.
