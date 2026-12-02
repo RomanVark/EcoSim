@@ -61,6 +61,20 @@ public class SimulationEngine {
                 out.put("netMonthly",net); out.put("netAnnual",net*12); out.put("firstYearBalance",net*12-cost);
                 if(net>0) out.put("paybackMonths",cost/net);
             }
+            case "plan" -> {
+                double electricity=p.get("savedKwh"), water=p.get("savedWaterM3"), fuel=p.get("savedFuelLiters");
+                double eMonths=p.boundedCount("electricMonths",12), wMonths=p.boundedCount("waterMonths",12), fMonths=p.boundedCount("fuelMonths",12);
+                double eTariff=p.get("electricTariff"), wTariff=p.get("waterTariff"), fTariff=p.get("fuelPrice");
+                double cost=p.get("investment"), maintenance=p.get("maintenance");
+                double eFactor=p.get("electricFactor"), fFactor=p.get("fuelFactor");
+                double annualE=electricity*eMonths,annualW=water*wMonths,annualF=fuel*fMonths;
+                double gross=annualE*eTariff+annualW*wTariff+annualF*fTariff,net=gross-maintenance*12;
+                out.put("annualSavedKwh",annualE);out.put("annualSavedWaterM3",annualW);out.put("annualSavedFuelLiters",annualF);
+                out.put("annualElectricCo2e",annualE*eFactor);out.put("annualFuelCo2",annualF*fFactor);
+                out.put("grossActiveMonth",electricity*eTariff+water*wTariff+fuel*fTariff);
+                out.put("grossAnnual",gross);out.put("netAnnual",net);out.put("netMonthly",net/12);
+                out.put("firstYearBalance",net-cost);if(net>0)out.put("paybackMonths",12*cost/net);
+            }
             default -> throw new IllegalArgumentException("Modelo no reconocido.");
         }
         if (!p.used.equals(request.inputs().keySet())) throw new IllegalArgumentException("Entradas adicionales no permitidas.");

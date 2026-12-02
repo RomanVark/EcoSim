@@ -6,7 +6,7 @@ Laboratorio ambiental digital para hogares, instituciones educativas, comunidade
 
 ## Estado de la versión de desarrollo (0.1.0-SNAPSHOT)
 
-- Interfaz web adaptable en español con ocho simuladores, comparación base/propuesta y exportación CSV.
+- Interfaz web adaptable en español con nueve simuladores, comparación base/propuesta y exportación CSV.
 - API REST centralizada, historial persistente y privado por cuenta autenticada.
 - PostgreSQL con migraciones versionadas de Flyway y pruebas de integridad.
 - Manifiesto y service worker para PWA. El navegador puede ofrecer instalación; la disponibilidad depende de su compatibilidad. Sin servidor solo se puede cargar la interfaz pública previamente almacenada, no calcular ni guardar.
@@ -67,7 +67,7 @@ Conectarse a ecosim y ejecutar:
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 ```
 
-Flyway crea las tablas y carga el catálogo automáticamente cuando arranca la aplicación. No ejecutar manualmente V1–V4 ni modificar migraciones ya aplicadas. Flyway actualiza instalaciones existentes sin eliminar simulaciones; crear V5 y siguientes para cambios futuros. Respaldar la base antes de actualizar.
+Flyway crea las tablas y carga el catálogo automáticamente cuando arranca la aplicación. No ejecutar manualmente V1–V5 ni modificar migraciones ya aplicadas. Flyway actualiza instalaciones existentes sin eliminar simulaciones; crear V6 y siguientes para cambios futuros. Respaldar la base antes de actualizar.
 
 ## 3. Configurar credenciales locales
 
@@ -109,6 +109,8 @@ Mantener las variables de entorno y PostgreSQL activos. El JAR es el servidor; l
 
 ## 6. Modelos y ejemplos
 
+En Casos prácticos de Nicaragua se cargan seis escenarios del informe, moderado e intensivo para cada perfil. El modelo plan calcula ahorro anual con estacionalidad y retorno simple. Los ejemplos intensivos deben reproducir C$12,428.72 (hogar), C$114,021.12 (universidad) y C$54,694.08 (cafetería) de ahorro neto anual. Son proyecciones, no resultados observados.
+
 | Modelo | Cálculo de ejemplo | Resultado |
 |---|---|---|
 | Agua | 70 m² × 150 mm × 80% | 8,400 L/mes |
@@ -118,6 +120,7 @@ Mantener las variables de entorno y PostgreSQL activos. El JAR es el servidor; l
 | Reforestación | 100 × 85% × 15 kg × 5 años | 6,375 kg CO₂ hipotéticos |
 | Transporte | 20 km × 20 días × 0.19975 kg CO₂/km × 40% | 31.96 kg CO₂/mes evitados |
 | Empresa | 1000 kWh × 0.295 + 150 L × 2.35 | 647.50 kg CO₂e/mes base (aprox.) |
+| Plan anual | Ahorro variable por recurso × meses activos − mantenimiento anual | Beneficio y retorno simple |
 | Inversión | C$15,000 / (C$1,800 − C$200) | 9.375 meses |
 
 En empresas, reducir 30% la electricidad y pasar de 150 a 100 L de gasolina evita 206 kg CO₂e/mes aproximadamente (31.8%). Es un inventario parcial de CO₂ directo y electricidad estimada. Consultar [referencias locales](documentation/parametros-nicaragua.md), sus fechas y limitaciones. No son precios universales ni mediciones individuales. No sumar magnitudes de unidades diferentes ni confundir captura de carbono con emisiones evitadas. La recuperación de lluvia no equivale automáticamente a consumo de agua potable sustituido.
@@ -161,7 +164,7 @@ El resultado incluye model, profile, version, inputs y outputs. Se espera output
 mvn test
 ```
 
-Pruebas unitarias de ocho modelos y casos inválidos. Para ejecutar también la integración, iniciar PostgreSQL y configurar las credenciales del paso 3 con una base **de pruebas**:
+Pruebas unitarias de los modelos y seis escenarios locales y casos inválidos. Para ejecutar también la integración, iniciar PostgreSQL y configurar las credenciales del paso 3 con una base **de pruebas**:
 
 ```powershell
 $env:ECOSIM_INTEGRATION = "true"
