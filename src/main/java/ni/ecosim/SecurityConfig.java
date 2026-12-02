@@ -14,6 +14,7 @@ public class SecurityConfig {
         return http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.POST,"/api/calculate").permitAll()
+                .requestMatchers(HttpMethod.GET,"/api/references").permitAll()
                 .requestMatchers(HttpMethod.GET,"/","/index.html","/app.js","/styles.css","/manifest.webmanifest","/sw.js","/icon.svg","/login","/error").permitAll()
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().denyAll())
